@@ -1,23 +1,22 @@
 package com.example.mora.ui.screens
 
-import androidx.compose.ui.platform.LocalConfiguration
-
-//import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
-//import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-//import androidx.compose.ui.draw.scale
-//import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.example.mora.R
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.random.Random
-
 
 @Composable
 fun BubbleScreen() {
@@ -26,7 +25,13 @@ fun BubbleScreen() {
     var bubbleY by remember { mutableStateOf(200.dp) }
     var bubbleVisible by remember { mutableStateOf(true) }
 
-    // To get the screen size (in dp)
+    // Animation states
+    val scale = remember { Animatable(1f) }
+    val alpha = remember { Animatable(1f) }
+
+    val scope = rememberCoroutineScope() // For click handler
+
+    // Screen size
     val configuration = LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp.dp
     val screenHeight = configuration.screenHeightDp.dp
@@ -34,23 +39,45 @@ fun BubbleScreen() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(Color(0xFFE0F7FA))
     ) {
         if (bubbleVisible) {
-            Box(
+            Image(
+                painter = painterResource(R.drawable.bubble),
+                contentDescription = "Floating Bubble",
                 modifier = Modifier
                     .size(80.dp)
                     .offset(bubbleX, bubbleY)
-                    .clip(CircleShape)
-                    .background(Color(0xFF6EC6FF))
+                    .graphicsLayer {
+                        scaleX = scale.value
+                        scaleY = scale.value
+                        this.alpha = alpha.value
+                    }
                     .clickable {
-                        bubbleVisible = false
+                        scope.launch {
+                            // Animate scale and fade out
+                            scale.animateTo(
+                                targetValue = 0f,
+                                animationSpec = tween(durationMillis = 300)
+                            )
+                            alpha.animateTo(
+                                targetValue = 0f,
+                                animationSpec = tween(durationMillis = 300)
+                            )
+
+                            // Hide bubble
+                            bubbleVisible = false
+
+                            // Reset for next spawn
+                            scale.snapTo(1f)
+                            alpha.snapTo(1f)
+                        }
                     }
             )
         }
     }
 
-    // Respawn logic (now screen-aware)
+    // Respawn logic
     LaunchedEffect(bubbleVisible) {
         if (!bubbleVisible) {
             delay(500) // wait before respawning
