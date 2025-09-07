@@ -39,7 +39,7 @@ fun BubbleScreen() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFE0F7FA))
+            .background(Color(0x00000000))
     ) {
         if (bubbleVisible) {
             Image(
